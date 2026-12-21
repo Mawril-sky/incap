@@ -1,6 +1,7 @@
 package org.skypro.skyshop.search;
 
 import java.util.LinkedList;
+import java.util.TreeMap;
 
 public class SearchEngine {
     private final LinkedList<Searchable> searchables;
@@ -17,13 +18,14 @@ public class SearchEngine {
     }
 
     /**
-     * Возвращает ВСЕ подходящие результаты (а не первые пять, как раньше).
+     * Возвращает TreeMap: ключ — имя объекта, значение — сам объект.
+     * Каждый ключ уникален, результаты отсортированы по имени.
      */
-    public LinkedList<Searchable> search(String query) {
-        LinkedList<Searchable> results = new LinkedList<>();
+    public TreeMap<String, Searchable> search(String query) {
+        TreeMap<String, Searchable> results = new TreeMap<>();
         for (Searchable searchable : searchables) {
             if (searchable.getSearchTerm().contains(query)) {
-                results.add(searchable);
+                results.put(searchable.getName(), searchable);
             }
         }
         return results;
