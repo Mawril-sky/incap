@@ -10,49 +10,38 @@ import org.skypro.skyshop.search.BestResultNotFound;
 import org.skypro.skyshop.search.SearchEngine;
 import org.skypro.skyshop.search.Searchable;
 
+import java.util.LinkedList;
+import java.util.List;
+
 public class App {
     public static void main(String[] args) {
-        // ---------- Демонстрация проверок в конструкторах ----------
-        System.out.println("Проверка валидации продуктов:");
-
-        try {
-            Product badName = new SimpleProduct("   ", 100);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        try {
-            Product badPrice = new SimpleProduct("Молоко", 0);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        try {
-            Product badBase = new DiscountedProduct("Телевизор", -500, 10);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        try {
-            Product badDiscount = new DiscountedProduct("Телевизор", 500, 150);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        System.out.println();
-
-        // ---------- Обычная работа корзины ----------
-        Product apple = new SimpleProduct("Яблоко", 50);
-        Product laptop = new DiscountedProduct("Ноутбук", 1000, 20);
-        Product paperclip = new FixPriceProduct("Скрепка");
-
+        // ---------- Корзина ----------
         ProductBasket basket = new ProductBasket();
-        basket.addProduct(apple);
-        basket.addProduct(laptop);
-        basket.addProduct(paperclip);
+        basket.addProduct(new SimpleProduct("Яблоко", 50));
+        basket.addProduct(new SimpleProduct("Яблоко", 55)); // дубликат по имени
+        basket.addProduct(new DiscountedProduct("Ноутбук", 1000, 20));
+        basket.addProduct(new FixPriceProduct("Скрепка"));
+
+        System.out.println("Корзина до удаления:");
         basket.printBasket();
 
-        // ---------- Статьи ----------
+        // Удаление существующего продукта
+        List<Product> removed = basket.removeProductsByName("Яблоко");
+        System.out.println("Удалённые продукты: " + removed);
+
+        System.out.println("Корзина после удаления:");
+        basket.printBasket();
+
+        // Удаление несуществующего продукта
+        List<Product> notRemoved = basket.removeProductsByName("Ананас");
+        if (notRemoved.isEmpty()) {
+            System.out.println("Список пуст");
+        }
+
+        System.out.println("Корзина после попытки удалить несуществующий продукт:");
+        basket.printBasket();
+
+        // ---------- Поиск ----------
         Article appleArticle = new Article(
                 "Польза яблок",
                 "Яблоко — один из самых полезных фруктов. В нём много витаминов."
@@ -62,36 +51,37 @@ public class App {
                 "Ноутбук стоит выбирать по процессору, объёму памяти и весу."
         );
 
-        // ---------- Движок поиска ----------
-        SearchEngine engine = new SearchEngine(10);
-        engine.add(apple);
-        engine.add(laptop);
-        engine.add(paperclip);
+        SearchEngine engine = new SearchEngine();
+        engine.add(new SimpleProduct("Яблоко", 50));
+        engine.add(new DiscountedProduct("Ноутбук", 1000, 20));
         engine.add(appleArticle);
         engine.add(laptopArticle);
 
-        // ---------- Новый метод поиска: объект существует ----------
-        System.out.println("Поиск лучшего результата:");
-        try {
-            Searchable best = engine.findBestResult("ноутбук");
-            System.out.println("Лучший результат: " + best.getStringRepresentation());
-        } catch (BestResultNotFound e) {
-            System.out.println(e.getMessage());
-        }
+        // Поиск теперь возвращает список всех результатов
+        System.out.println();
+        printResults(engine, "яблоко");
+        printResults(engine, "ноутбук");
+        printResults(engine, "ананас");
 
+        // ---------- Поиск лучшего результата (из прошлой домашки) ----------
         try {
             Searchable best = engine.findBestResult("яблоко");
             System.out.println("Лучший результат: " + best.getStringRepresentation());
         } catch (BestResultNotFound e) {
             System.out.println(e.getMessage());
         }
+    }
 
-        // ---------- Новый метод поиска: объект не существует ----------
-        try {
-            Searchable best = engine.findBestResult("ананас");
-            System.out.println("Лучший результат: " + best.getStringRepresentation());
-        } catch (BestResultNotFound e) {
-            System.out.println("Ошибка: " + e.getMessage());
+    private static void printResults(SearchEngine engine, String query) {
+        System.out.println("Поиск: \"" + query + "\"");
+        LinkedList<Searchable> results = engine.search(query);
+        if (results.isEmpty()) {
+            System.out.println("  Ничего не найдено");
+        } else {
+            for (Searchable result : results) {
+                System.out.println("  " + result.getStringRepresentation());
+            }
         }
+        System.out.println();
     }
 }

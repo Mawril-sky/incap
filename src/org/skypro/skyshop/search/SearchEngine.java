@@ -1,52 +1,43 @@
 package org.skypro.skyshop.search;
 
-public class SearchEngine {
-    private final Searchable[] searchables;
-    private int count;
+import java.util.LinkedList;
 
-    public SearchEngine(int capacity) {
-        this.searchables = new Searchable[capacity];
-        this.count = 0;
+public class SearchEngine {
+    private final LinkedList<Searchable> searchables;
+
+    public SearchEngine() {
+        this.searchables = new LinkedList<>();
     }
 
     public void add(Searchable searchable) {
-        if (searchable == null || count == searchables.length) {
+        if (searchable == null) {
             return;
         }
-        searchables[count++] = searchable;
+        searchables.add(searchable);
     }
 
-    public Searchable[] search(String query) {
-        Searchable[] results = new Searchable[5];
-        int found = 0;
-        for (int i = 0; i < searchables.length && found < 5; i++) {
-            Searchable searchable = searchables[i];
-            if (searchable == null) {
-                continue;
-            }
+    /**
+     * Возвращает ВСЕ подходящие результаты (а не первые пять, как раньше).
+     */
+    public LinkedList<Searchable> search(String query) {
+        LinkedList<Searchable> results = new LinkedList<>();
+        for (Searchable searchable : searchables) {
             if (searchable.getSearchTerm().contains(query)) {
-                results[found++] = searchable;
-                if (found == 5) {
-                    break;
-                }
+                results.add(searchable);
             }
         }
         return results;
     }
 
-    /**
-     * Находит объект, в searchTerm которого строка search
-     * встречается наибольшее число раз.
-     */
     public Searchable findBestResult(String search) throws BestResultNotFound {
         Searchable best = null;
         int bestCount = 0;
 
-        for (int i = 0; i < count; i++) {
-            String term = searchables[i].getSearchTerm();
+        for (Searchable searchable : searchables) {
+            String term = searchable.getSearchTerm();
             int occurrences = countOccurrences(term, search);
             if (occurrences > bestCount) {
-                best = searchables[i];
+                best = searchable;
                 bestCount = occurrences;
             }
         }
@@ -57,7 +48,6 @@ public class SearchEngine {
         return best;
     }
 
-    // Подсчёт количества вхождений подстроки в строку
     private int countOccurrences(String source, String pattern) {
         if (pattern == null || pattern.isEmpty()) {
             return 0;
